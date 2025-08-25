@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Payroll Dashboard Kanban View -->
+        <record id="view_payroll_dashboard_kanban" model="ir.ui.view">
+            <field name="name">payroll.dashboard.kanban</field>
+            <field name="model">payroll.dashboard</field>
+            <field name="arch" type="xml">
+                <kanban class="o_kanban_dashboard" sample="1">
+                    <field name="name"/>
+                    <field name="total_employees"/>
+                    <field name="active_payslips"/>
+                    <field name="total_payroll_cost"/>
+                    <field name="average_salary"/>
+                    <field name="company_id"/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div class="oe_kanban_card oe_kanban_global_click">
+                                <div class="o_kanban_card_header">
+                                    <div class="o_kanban_card_header_title">
+                                        <div class="o_primary"><field name="name"/></div>
+                                    </div>
+                                </div>
+                                <div class="container o_kanban_card_content">
+                                    <div class="row">
+                                        <div class="col-6 o_kanban_primary_left">
+                                            <button class="btn btn-link" type="action" name="%(action_payroll_dashboard_data)d">
+                                                <div class="o_kanban_primary_left">
+                                                    <div class="o_primary">
+                                                        <span class="o_kanban_record_top">
+                                                            <field name="total_employees"/> Employees
+                                                        </span>
+                                                    </div>
+                                                    <div class="o_secondary">
+                                                        <span class="o_kanban_record_bottom">
+                                                            <field name="active_payslips"/> Active Payslips
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </button>
+                                        </div>
+                                        <div class="col-6 o_kanban_primary_right">
+                                            <div class="o_kanban_primary_right">
+                                                <div class="o_primary">
+                                                    <span class="o_kanban_record_top">
+                                                        <field name="total_payroll_cost" widget="monetary"/>
+                                                    </span>
+                                                </div>
+                                                <div class="o_secondary">
+                                                    <span class="o_kanban_record_bottom">
+                                                        Avg: <field name="average_salary" widget="monetary"/>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- Payroll Dashboard Form View -->
+        <record id="view_payroll_dashboard_form" model="ir.ui.view">
+            <field name="name">payroll.dashboard.form</field>
+            <field name="model">payroll.dashboard</field>
+            <field name="arch" type="xml">
+                <form string="Payroll Dashboard">
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name" placeholder="Dashboard Name"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Overview" name="overview">
+                                <div class="row">
+                                    <div class="col-lg-3 col-md-6">
+                                        <div class="card text-center">
+                                            <div class="card-body">
+                                                <h5 class="card-title">Total Employees</h5>
+                                                <h2 class="text-primary"><field name="total_employees"/></h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-3 col-md-6">
+                                        <div class="card text-center">
+                                            <div class="card-body">
+                                                <h5 class="card-title">Active Payslips</h5>
+                                                <h2 class="text-success"><field name="active_payslips"/></h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-3 col-md-6">
+                                        <div class="card text-center">
+                                            <div class="card-body">
+                                                <h5 class="card-title">Total Payroll Cost</h5>
+                                                <h2 class="text-info"><field name="total_payroll_cost" widget="monetary"/></h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-3 col-md-6">
+                                        <div class="card text-center">
+                                            <div class="card-body">
+                                                <h5 class="card-title">Average Salary</h5>
+                                                <h2 class="text-warning"><field name="average_salary" widget="monetary"/></h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Payroll Dashboard Action -->
+        <record id="action_payroll_dashboard" model="ir.actions.act_window">
+            <field name="name">Payroll Dashboard</field>
+            <field name="res_model">payroll.dashboard</field>
+            <field name="view_mode">kanban,form</field>
+            <field name="view_id" ref="view_payroll_dashboard_kanban"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create your first payroll dashboard!
+                </p>
+                <p>
+                    Monitor key payroll metrics and get insights into your organization's payroll data.
+                </p>
+            </field>
+        </record>
+
+        <!-- Payroll Dashboard Data Action -->
+        <record id="action_payroll_dashboard_data" model="ir.actions.act_window">
+            <field name="name">Dashboard Data</field>
+            <field name="res_model">payroll.dashboard</field>
+            <field name="view_mode">form</field>
+            <field name="target">current</field>
+        </record>
+    </data>
+</odoo>

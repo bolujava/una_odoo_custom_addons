@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_una_payroll_una_payroll,una_payroll.una_payroll,model_una_payroll_una_payroll,base.group_user,1,1,1,1
+access_payroll_report_user,payroll.report.user,model_payroll_report,hr.group_hr_user,1,1,1,0
+access_payroll_report_manager,payroll.report.manager,model_payroll_report,hr.group_hr_manager,1,1,1,1
+access_payroll_report_wizard_user,payroll.report.wizard.user,model_payroll_report_wizard,hr.group_hr_user,1,1,1,0
+access_payroll_dashboard_user,payroll.dashboard.user,model_payroll_dashboard,hr.group_hr_user,1,0,0,0
+access_payroll_dashboard_manager,payroll.dashboard.manager,model_payroll_dashboard,hr.group_hr_manager,1,1,1,1

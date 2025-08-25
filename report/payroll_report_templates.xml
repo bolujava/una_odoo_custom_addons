@@ -1,0 +1,451 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Payroll Report Template -->
+        <template id="payroll_report_template">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="una_payroll.payroll_report_document"/>
+                </t>
+            </t>
+        </template>
+
+        <!-- Payroll Report Document -->
+        <template id="payroll_report_document">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <!-- Header -->
+                    <div class="row">
+                        <div class="col-12 text-center">
+                            <h1 class="text-primary mb-4">Payroll Report</h1>
+                            <h3 t-field="o.name" class="text-muted"/>
+                        </div>
+                    </div>
+
+                    <!-- Report Info -->
+                    <div class="row mb-4">
+                        <div class="col-6">
+                            <table class="table table-sm">
+                                <tr>
+                                    <td><strong>Period:</strong></td>
+                                    <td t-field="o.date_from" t-options='{"widget": "date"}'/> - <t t-field="o.date_to" t-options='{"widget": "date"}'/>
+                                </tr>
+                                <tr>
+                                    <td><strong>Report Type:</strong></td>
+                                    <td t-field="o.report_type"/>
+                                </tr>
+                                <tr>
+                                    <td><strong>Company:</strong></td>
+                                    <td t-field="o.company_id.name"/>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-6">
+                            <table class="table table-sm">
+                                <tr>
+                                    <td><strong>Total Employees:</strong></td>
+                                    <td t-field="o.total_employees"/>
+                                </tr>
+                                <tr>
+                                    <td><strong>Total Gross:</strong></td>
+                                    <td t-field="o.total_gross" t-options='{"widget": "monetary"}'/>
+                                </tr>
+                                <tr>
+                                    <td><strong>Total Net:</strong></td>
+                                    <td t-field="o.total_net" t-options='{"widget": "monetary"}'/>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Summary Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white text-center">
+                                <div class="card-body">
+                                    <h5 class="card-title">Employees</h5>
+                                    <h3 t-field="o.total_employees"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white text-center">
+                                <div class="card-body">
+                                    <h5 class="card-title">Gross Pay</h5>
+                                    <h3 t-field="o.total_gross" t-options='{"widget": "monetary"}'/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white text-center">
+                                <div class="card-body">
+                                    <h5 class="card-title">Net Pay</h5>
+                                    <h3 t-field="o.total_net" t-options='{"widget": "monetary"}'/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-white text-center">
+                                <div class="card-body">
+                                    <h5 class="card-title">Total Tax</h5>
+                                    <h3 t-field="o.total_tax" t-options='{"widget": "monetary"}'/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payslips Table -->
+                    <div class="row">
+                        <div class="col-12">
+                            <h4 class="mb-3">Payslip Details</h4>
+                            <table class="table table-striped table-bordered">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Department</th>
+                                        <th>Period</th>
+                                        <th class="text-right">Gross</th>
+                                        <th class="text-right">Deductions</th>
+                                        <th class="text-right">Net</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="o.payslip_ids" t-as="payslip">
+                                        <tr>
+                                            <td t-field="payslip.employee_id.name"/>
+                                            <td t-field="payslip.department_id.name"/>
+                                            <td>
+                                                <t t-field="payslip.date_from" t-options='{"widget": "date"}'/> - 
+                                                <t t-field="payslip.date_to" t-options='{"widget": "date"}'/>
+                                            </td>
+                                            <td class="text-right" t-field="payslip.total_earnings" t-options='{"widget": "monetary"}'/>
+                                            <td class="text-right" t-field="payslip.total_deductions" t-options='{"widget": "monetary"}'/>
+                                            <td class="text-right" t-field="payslip.net_pay" t-options='{"widget": "monetary"}'/>
+                                            <td>
+                                                <span t-attf-class="badge badge-#{payslip.state == 'done' and 'success' or payslip.state == 'paid' and 'info' or 'warning'}">
+                                                    <t t-field="payslip.state"/>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Department Summary -->
+                    <t t-if="o.report_type == 'department'">
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <h4 class="mb-3">Department Summary</h4>
+                                <table class="table table-striped table-bordered">
+                                    <thead class="thead-dark">
+                                        <tr>
+                                            <th>Department</th>
+                                            <th class="text-right">Employees</th>
+                                            <th class="text-right">Total Gross</th>
+                                            <th class="text-right">Total Net</th>
+                                            <th class="text-right">Average Salary</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="o.payslip_ids.mapped('department_id')" t-as="dept">
+                                            <t t-set="dept_payslips" t-value="o.payslip_ids.filtered(lambda x: x.department_id == dept)"/>
+                                            <tr>
+                                                <td t-field="dept.name"/>
+                                                <td class="text-right" t-esc="len(dept_payslips.mapped('employee_id'))"/>
+                                                <td class="text-right" t-esc="sum(dept_payslips.mapped('total_earnings'))" t-options='{"widget": "monetary"}'/>
+                                                <td class="text-right" t-esc="sum(dept_payslips.mapped('net_pay'))" t-options='{"widget": "monetary"}'/>
+                                                <td class="text-right" t-esc="sum(dept_payslips.mapped('total_earnings')) / len(dept_payslips.mapped('employee_id')) if len(dept_payslips.mapped('employee_id')) > 0 else 0" t-options='{"widget": "monetary"}'/>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Footer -->
+                    <div class="row mt-5">
+                        <div class="col-12 text-center">
+                            <p class="text-muted">
+                                Generated on <t t-esc="context_timestamp(datetime.now()).strftime('%Y-%m-%d %H:%M:%S')"/>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </template>
+
+        <!-- Payroll Summary Report Template -->
+        <template id="payroll_summary_template">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="una_payroll.payroll_summary_document"/>
+                </t>
+            </t>
+        </template>
+
+        <!-- Payroll Summary Document -->
+        <template id="payroll_summary_document">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <!-- Header -->
+                    <div class="row">
+                        <div class="col-12 text-center">
+                            <h1 class="text-primary mb-4">Payroll Summary Report</h1>
+                            <h3 t-field="o.name" class="text-muted"/>
+                        </div>
+                    </div>
+
+                    <!-- Summary Statistics -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <div class="h2 text-primary" t-field="o.total_employees"/>
+                                        <div class="text-muted">Total Employees</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <div class="h2 text-success" t-field="o.total_gross" t-options='{"widget": "monetary"}'/>
+                                        <div class="text-muted">Total Gross Pay</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <div class="h2 text-info" t-field="o.total_net" t-options='{"widget": "monetary"}'/>
+                                        <div class="text-muted">Total Net Pay</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <div class="h2 text-warning" t-field="o.total_tax" t-options='{"widget": "monetary"}'/>
+                                        <div class="text-muted">Total Tax</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Period Information -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Report Period</h5>
+                                    <p class="card-text">
+                                        <strong>From:</strong> <t t-field="o.date_from" t-options='{"widget": "date"}'/>
+                                        <strong>To:</strong> <t t-field="o.date_to" t-options='{"widget": "date"}'/>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="row mt-5">
+                        <div class="col-12 text-center">
+                            <p class="text-muted">
+                                Generated on <t t-esc="context_timestamp(datetime.now()).strftime('%Y-%m-%d %H:%M:%S')"/>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </template>
+
+        <!-- Enhanced Payslip Template -->
+        <template id="enhanced_payslip_template">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="una_payroll.enhanced_payslip_document"/>
+                </t>
+            </t>
+        </template>
+
+        <!-- Enhanced Payslip Document -->
+        <template id="enhanced_payslip_document">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <!-- Header -->
+                    <div class="row">
+                        <div class="col-12 text-center">
+                            <h1 class="text-primary mb-4">Payslip</h1>
+                            <h3 t-field="o.name" class="text-muted"/>
+                        </div>
+                    </div>
+
+                    <!-- Employee Information -->
+                    <div class="row mb-4">
+                        <div class="col-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Employee Information</h5>
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <td><strong>Name:</strong></td>
+                                            <td t-field="o.employee_id.name"/>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Department:</strong></td>
+                                            <td t-field="o.department_id.name"/>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Job Position:</strong></td>
+                                            <td t-field="o.job_id.name"/>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Employee ID:</strong></td>
+                                            <td t-field="o.employee_id.identification_id"/>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Payroll Information</h5>
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <td><strong>Period:</strong></td>
+                                            <td>
+                                                <t t-field="o.date_from" t-options='{"widget": "date"}'/> - 
+                                                <t t-field="o.date_to" t-options='{"widget": "date"}'/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Status:</strong></td>
+                                            <td>
+                                                <span t-attf-class="badge badge-#{o.state == 'done' and 'success' or o.state == 'paid' and 'info' or 'warning'}">
+                                                    <t t-field="o.state"/>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Reference:</strong></td>
+                                            <td t-field="o.number"/>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white text-center">
+                                <div class="card-body">
+                                    <h5 class="card-title">Gross Pay</h5>
+                                    <h3 t-field="o.total_earnings" t-options='{"widget": "monetary"}'/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-danger text-white text-center">
+                                <div class="card-body">
+                                    <h5 class="card-title">Deductions</h5>
+                                    <h3 t-field="o.total_deductions" t-options='{"widget": "monetary"}'/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white text-center">
+                                <div class="card-body">
+                                    <h5 class="card-title">Net Pay</h5>
+                                    <h3 t-field="o.net_pay" t-options='{"widget": "monetary"}'/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white text-center">
+                                <div class="card-body">
+                                    <h5 class="card-title">Currency</h5>
+                                    <h3 t-field="o.currency_id.name"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payslip Lines -->
+                    <div class="row">
+                        <div class="col-12">
+                            <h4 class="mb-3">Payslip Details</h4>
+                            <table class="table table-striped table-bordered">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th>Description</th>
+                                        <th>Category</th>
+                                        <th class="text-right">Quantity</th>
+                                        <th class="text-right">Rate</th>
+                                        <th class="text-right">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="o.line_ids" t-as="line">
+                                        <tr>
+                                            <td t-field="line.name"/>
+                                            <td>
+                                                <span t-attf-class="badge badge-#{line.category_id.code == 'BASIC' and 'primary' or line.category_id.code == 'DED' and 'danger' or line.category_id.code == 'TAX' and 'warning' or 'secondary'}">
+                                                    <t t-field="line.category_id.name"/>
+                                                </span>
+                                            </td>
+                                            <td class="text-right" t-field="line.quantity"/>
+                                            <td class="text-right" t-field="line.rate" t-options='{"widget": "monetary"}'/>
+                                            <td class="text-right" t-field="line.total" t-options='{"widget": "monetary"}'/>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Worked Days -->
+                    <t t-if="o.worked_days_line_ids">
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <h4 class="mb-3">Worked Days</h4>
+                                <table class="table table-striped table-bordered">
+                                    <thead class="thead-dark">
+                                        <tr>
+                                            <th>Description</th>
+                                            <th class="text-right">Days</th>
+                                            <th class="text-right">Hours</th>
+                                            <th class="text-right">Rate</th>
+                                            <th class="text-right">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="o.worked_days_line_ids" t-as="worked_day">
+                                            <tr>
+                                                <td t-field="worked_day.name"/>
+                                                <td class="text-right" t-field="worked_day.number_of_days"/>
+                                                <td class="text-right" t-field="worked_day.number_of_hours"/>
+                                                <td class="text-right" t-field="worked_day.rate" t-options='{"widget": "monetary"}'/>
+                                                <td class="text-right" t-field="worked_day.total" t-options='{"widget": "monetary"}'/>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Footer -->
+                    <div class="row mt-5">
+                        <div class="col-12 text-center">
+                            <p class="text-muted">
+                                Generated on <t t-esc="context_timestamp(datetime.now()).strftime('%Y-%m-%d %H:%M:%S')"/>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </template>
+    </data>
+</odoo>

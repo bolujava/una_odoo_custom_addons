@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Web Dashboard Template -->
+        <template id="web_dashboard_template" name="Payroll Dashboard">
+            <t t-call="web.layout">
+                <div class="container-fluid">
+                    <!-- Header -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h1 class="text-primary">Payroll Dashboard</h1>
+                            <p class="text-muted">Real-time payroll analytics and insights</p>
+                        </div>
+                    </div>
+
+                    <!-- Summary Cards -->
+                    <div class="row mb-4">
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card bg-primary text-white text-center">
+                                <div class="card-body">
+                                    <h5 class="card-title">Total Employees</h5>
+                                    <h2 t-esc="dashboard_data['total_employees']"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card bg-success text-white text-center">
+                                <div class="card-body">
+                                    <h5 class="card-title">Active Payslips</h5>
+                                    <h2 t-esc="dashboard_data['active_payslips']"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card bg-info text-white text-center">
+                                <div class="card-body">
+                                    <h5 class="card-title">Total Payroll Cost</h5>
+                                    <h2 t-esc="dashboard_data['total_payroll_cost']" t-options='{"widget": "monetary"}'/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card bg-warning text-white text-center">
+                                <div class="card-body">
+                                    <h5 class="card-title">Average Salary</h5>
+                                    <h2 t-esc="dashboard_data['average_salary']" t-options='{"widget": "monetary"}'/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">Payroll Trends</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="payrollChart" width="400" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">Department Distribution</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="departmentChart" width="400" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">Recent Payroll Activity</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Employee</th>
+                                                    <th>Department</th>
+                                                    <th>Period</th>
+                                                    <th class="text-right">Gross</th>
+                                                    <th class="text-right">Net</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="recentActivity">
+                                                <!-- Data will be loaded via JavaScript -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- JavaScript for Charts -->
+                <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+                <script>
+                    // Load dashboard data
+                    fetch('/payroll/api/dashboard-data', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({})
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        // Update recent activity
+                        updateRecentActivity(data);
+                        
+                        // Create charts
+                        createPayrollChart(data);
+                        createDepartmentChart(data);
+                    });
+
+                    function updateRecentActivity(data) {
+                        const tbody = document.getElementById('recentActivity');
+                        tbody.innerHTML = '';
+                        
+                        // This would be populated with actual recent payslip data
+                        tbody.innerHTML = '<tr><td colspan="6" class="text-center">Loading recent activity...</td></tr>';
+                    }
+
+                    function createPayrollChart(data) {
+                        const ctx = document.getElementById('payrollChart').getContext('2d');
+                        new Chart(ctx, {
+                            type: 'line',
+                            data: {
+                                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                                datasets: [{
+                                    label: 'Payroll Cost',
+                                    data: [data.total_payroll_cost * 0.8, data.total_payroll_cost * 0.9, data.total_payroll_cost, data.total_payroll_cost * 1.1, data.total_payroll_cost * 1.05, data.total_payroll_cost],
+                                    borderColor: 'rgb(75, 192, 192)',
+                                    tension: 0.1
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                scales: {
+                                    y: {
+                                        beginAtZero: true
+                                    }
+                                }
+                            }
+                        });
+                    }
+
+                    function createDepartmentChart(data) {
+                        const ctx = document.getElementById('departmentChart').getContext('2d');
+                        new Chart(ctx, {
+                            type: 'doughnut',
+                            data: {
+                                labels: data.departments.map(d => d.name),
+                                datasets: [{
+                                    data: data.departments.map(d => d.total_gross),
+                                    backgroundColor: [
+                                        '#FF6384',
+                                        '#36A2EB',
+                                        '#FFCE56',
+                                        '#4BC0C0',
+                                        '#9966FF'
+                                    ]
+                                }]
+                            },
+                            options: {
+                                responsive: true
+                            }
+                        });
+                    }
+                </script>
+            </t>
+        </template>
+
+        <!-- Web Report Template -->
+        <template id="web_report_template" name="Payroll Report">
+            <t t-call="web.layout">
+                <div class="container-fluid">
+                    <!-- Header -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h1 class="text-primary">Payroll Report</h1>
+                            <h3 class="text-muted" t-field="report.name"/>
+                        </div>
+                    </div>
+
+                    <!-- Report Info -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Report Information</h5>
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <td><strong>Period:</strong></td>
+                                            <td t-field="report.date_from" t-options='{"widget": "date"}'/> - <t t-field="report.date_to" t-options='{"widget": "date"}'/>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Type:</strong></td>
+                                            <td t-field="report.report_type"/>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Status:</strong></td>
+                                            <td>
+                                                <span t-attf-class="badge badge-#{report.state == 'generated' and 'success' or 'warning'}">
+                                                    <t t-field="report.state"/>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Summary</h5>
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <td><strong>Employees:</strong></td>
+                                            <td t-field="report.total_employees"/>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Total Gross:</strong></td>
+                                            <td t-field="report.total_gross" t-options='{"widget": "monetary"}'/>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Total Net:</strong></td>
+                                            <td t-field="report.total_net" t-options='{"widget": "monetary"}'/>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payslips Table -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">Payslip Details</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-striped table-bordered">
+                                            <thead class="thead-dark">
+                                                <tr>
+                                                    <th>Employee</th>
+                                                    <th>Department</th>
+                                                    <th>Period</th>
+                                                    <th class="text-right">Gross</th>
+                                                    <th class="text-right">Deductions</th>
+                                                    <th class="text-right">Net</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="report.payslip_ids" t-as="payslip">
+                                                    <tr>
+                                                        <td t-field="payslip.employee_id.name"/>
+                                                        <td t-field="payslip.department_id.name"/>
+                                                        <td>
+                                                            <t t-field="payslip.date_from" t-options='{"widget": "date"}'/> - 
+                                                            <t t-field="payslip.date_to" t-options='{"widget": "date"}'/>
+                                                        </td>
+                                                        <td class="text-right" t-field="payslip.total_earnings" t-options='{"widget": "monetary"}'/>
+                                                        <td class="text-right" t-field="payslip.total_deductions" t-options='{"widget": "monetary"}'/>
+                                                        <td class="text-right" t-field="payslip.net_pay" t-options='{"widget": "monetary"}'/>
+                                                        <td>
+                                                            <span t-attf-class="badge badge-#{payslip.state == 'done' and 'success' or payslip.state == 'paid' and 'info' or 'warning'}">
+                                                                <t t-field="payslip.state"/>
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Export Buttons -->
+                    <div class="row mt-4">
+                        <div class="col-12 text-center">
+                            <a t-attf-href="/report/pdf/una_payroll.action_payroll_report_pdf/#{report.id}" 
+                               class="btn btn-primary" target="_blank">
+                                <i class="fa fa-file-pdf-o"></i> Export PDF
+                            </a>
+                            <a t-attf-href="/report/html/una_payroll.action_payroll_summary_pdf/#{report.id}" 
+                               class="btn btn-success" target="_blank">
+                                <i class="fa fa-file-text-o"></i> Summary Report
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </template>
+    </data>
+</odoo>
